@@ -1,0 +1,141 @@
+{
+  "node": "v26.13.0",
+  "width": 4,
+  "files": 8,
+  "terms": [
+    "TODO",
+    "error",
+    "alpha",
+    "테스트",
+    "missing",
+    "beta"
+  ],
+  "rounds": 16,
+  "ms": {
+    "serial": {
+      "first": 222.29919999999998,
+      "samples": [
+        122.848,
+        151.568,
+        158.104,
+        232.457,
+        213.749,
+        113.491,
+        79.201,
+        83.445,
+        96.98,
+        81.412,
+        119.556,
+        88.7,
+        83.644,
+        95.311,
+        77.712,
+        75.421
+      ],
+      "median": 96.1455,
+      "p95": 232.457
+    },
+    "parallel": {
+      "first": 150.36429999999996,
+      "samples": [
+        35.295,
+        45.267,
+        111.595,
+        127.554,
+        164.27,
+        131.326,
+        113.699,
+        36.221,
+        30.171,
+        39.496,
+        38.724,
+        41.5,
+        30.611,
+        31.198,
+        33.22,
+        32.603
+      ],
+      "median": 39.11,
+      "p95": 164.27
+    },
+    "cached": {
+      "first": 58.1327,
+      "samples": [
+        5.286,
+        10.771,
+        12.76,
+        139.403,
+        124.779,
+        70.348,
+        46.078,
+        7.308,
+        3.164,
+        2.837,
+        12.52,
+        11.196,
+        4.749,
+        2.935,
+        2.652,
+        3.098
+      ],
+      "median": 9.0395,
+      "p95": 139.403
+    }
+  },
+  "tokens": {
+    "o200k_base": {
+      "unique": {
+        "before": 168,
+        "after": 50,
+        "savedPercent": 70.24
+      },
+      "varied": {
+        "before": 968,
+        "after": 781,
+        "savedPercent": 19.32
+      },
+      "repeated": {
+        "before": 1288,
+        "after": 28,
+        "savedPercent": 97.83
+      },
+      "mixed": {
+        "before": 1169,
+        "after": 209,
+        "savedPercent": 82.12
+      },
+      "sparse": {
+        "before": 1003,
+        "after": 147,
+        "savedPercent": 85.34
+      }
+    },
+    "cl100k_base": {
+      "unique": {
+        "before": 167,
+        "after": 50,
+        "savedPercent": 70.06
+      },
+      "varied": {
+        "before": 967,
+        "after": 781,
+        "savedPercent": 19.23
+      },
+      "repeated": {
+        "before": 1287,
+        "after": 28,
+        "savedPercent": 97.82
+      },
+      "mixed": {
+        "before": 1168,
+        "after": 209,
+        "savedPercent": 82.11
+      },
+      "sparse": {
+        "before": 1002,
+        "after": 147,
+        "savedPercent": 85.33
+      }
+    }
+  }
+}

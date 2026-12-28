@@ -24,7 +24,7 @@ async function measure(n){
   const exit=once(child,'exit')
   const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]()
   const worker=async()=>{
-    child.stdin.write(JSON.stringify({id:++id,file,terms})+'\n')
+    child.stdin.write(JSON.stringify({id:++id,file,terms,cache:false})+'\n')
     const reply=JSON.parse((await lines.next()).value)
     assert.equal(reply.id,id)
     return reply.counts

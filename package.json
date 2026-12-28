@@ -1,0 +1,11 @@
+{
+  "name": "runweave",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests.mjs worker-tests.mjs batch-tests.mjs cache-tests.mjs codec-tests.mjs",
+    "bench": "node g4-bench.mjs"
+  },
+  "devDependencies": {
+    "js-tiktoken": "1.0.21"
+  }
+}
