@@ -3,6 +3,7 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js'
 import {z} from 'zod'
 import {realpath,stat} from 'node:fs/promises'
 import {isAbsolute} from 'node:path'
+import {setImmediate as tick,setTimeout as delay} from 'node:timers/promises'
 import {Queue} from './queue.mjs'
 import {Pool} from './pool.mjs'
 import {pack} from './codec.mjs'
@@ -11,9 +12,10 @@ if(!process.argv[2]||!isAbsolute(process.argv[2]))throw Error('Expected an absol
 const root=await realpath(process.argv[2])
 if(!(await stat(root)).isDirectory())throw Error('Not a directory')
 const pool=new Pool(root)
-const server=new McpServer({name:'runweave',version:'0.6.0'})
+const server=new McpServer({name:'runweave',version:'0.6.1'})
 const reply=(data,isError=false)=>({content:[{type:'text',text:JSON.stringify(data)}],isError})
 const queue=new Queue()
+const pending=new Set()
 let closing=false
 
 server.registerTool('count_lines',{
@@ -25,8 +27,12 @@ server.registerTool('count_lines',{
     cache:z.boolean().default(true)
   }).strict(),
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
-},async(args,{signal})=>{
-
+},(args,{signal})=>{
+  const job=count(args,signal)
+  pending.add(job)
+  return job.finally(()=>pending.delete(job))
+})
+async function count(args,signal){
   if(Buffer.byteLength(JSON.stringify(args))>65536)return reply({error:'REQUEST_TOO_LARGE'},true)
   try{
     return await queue.submit(signal,async()=>{
@@ -36,7 +42,7 @@ server.registerTool('count_lines',{
   }catch(e){
     return reply({error:['CANCELLED','BUSY','CLOSED'].includes(e.message)?e.message:'SEARCH_FAILED'},true)
   }
-})
+}
 async function shutdown(){
   if(closing)return
   closing=true
@@ -44,7 +50,16 @@ async function shutdown(){
   await pool.close()
   await server.close()
 }
-process.stdin.once('end',shutdown)
+// Requests already received get up to one second to finish after the client
+// closes its end. Ticks let the SDK dispatch the last request and send replies.
+async function drain(){
+  await tick()
+  await Promise.race([Promise.allSettled([...pending]),delay(1000,undefined,{ref:false})])
+  await tick()
+  await shutdown()
+}
+process.stdin.once('end',drain)
+process.stdout.on('error',shutdown)
 process.once('SIGTERM',shutdown)
 process.once('SIGINT',shutdown)
 await server.connect(new StdioServerTransport())

@@ -24,5 +24,5 @@ for(const s of report.sets){
 }
 nodes.metric.onclick()
 assert(nodes.sub.textContent.includes('P95'))
-console.log('report and dashboard logic OK')
+console.log('stored G0 report and dashboard logic OK (does not test the current search code)')
 

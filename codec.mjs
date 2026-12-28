@@ -1,7 +1,8 @@
 // A bare array means counts, a string means a per-file error.
 // Use the shortest JSON representation by byte length, including envelope.
 export function pack(reply) {
-  const {id,results}=reply
+  const {results}=reply
+  const envelope=Object.hasOwn(reply,'id')?{id:reply.id}:{}
   const rows=results.map(r=>r.counts??r.error)
   const lookup=new Map(),dict=[],refs=[],runs=[]
   for(const row of rows){
@@ -12,12 +13,12 @@ export function pack(reply) {
     if(runs.at(-2)===ref)runs[runs.length-1]++
     else runs.push(ref,1)
   }
-  const options=[reply,{id,rows},{id,dict,refs},{id,dict,runs}]
+  const options=[reply,{...envelope,rows},{...envelope,dict,refs},{...envelope,dict,runs}]
   // Columns that never change need only one number. Keep variable
   // columns in file order so a decoder does not need file names.
   if(rows.length && rows.every(row=>Array.isArray(row)&&row.length===rows[0].length)){
     const cols=rows[0].map((v,i)=>rows.every(row=>row[i]===v)?v:rows.map(row=>row[i]))
-    options.push({id,n:rows.length,cols})
+    options.push({...envelope,n:rows.length,cols})
   }
   const bytes=options.map(o=>Buffer.byteLength(JSON.stringify(o)))
   return options[bytes.indexOf(Math.min(...bytes))]
@@ -42,7 +43,10 @@ export function unpack(reply) {
   const shapes=['dict','cols','rows','results','error'].filter(has)
   if(shapes.length!==1 || (!has('dict')&&(has('refs')||has('runs'))) || (has('n')&&!has('cols')))
     throw Error('BAD_REPLY')
-  if(has('error'))return reply
+  if(has('error')){
+    if(typeof reply.error!=='string'||!reply.error)throw Error('BAD_REPLY')
+    return reply
+  }
   if(has('results')){
     if(!bounded(reply.results,128))throw Error('BAD_SIZE')
     checkRows(reply.results.map(r=>{

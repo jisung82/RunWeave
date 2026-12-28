@@ -58,7 +58,9 @@ export class Pool {
   stopLanes(){
     const old=this.lanes
     this.lanes=[]
-    return Promise.all(old.map(l=>l?.worker.terminate()))
+    // Include lanes that an earlier abort is still terminating.
+    this.stopped=Promise.all([this.stopped,...old.map(l=>l?.worker.terminate())]).then(()=>{})
+    return this.stopped
   }
   close(){
     return this.closing??=this.stopLanes()

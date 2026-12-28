@@ -1,13 +1,26 @@
 import {open,stat} from 'node:fs/promises'
 import {TextDecoder} from 'node:util'
+import {setTimeout as delay} from 'node:timers/promises'
 
 const limit=16n*1024n*1024n
 function check(info){
   if(!info.isFile()||info.size>limit)throw Error('Expected regular file <=16 MiB')
 }
 
-// Bound the allocation even if the file grows after we check its size.
+// A file that is being written can change during one read. Retry a few
+// times, then report FILE_CHANGED rather than return a torn result.
 export async function snapshot(file){
+  for(let attempt=1;;attempt++){
+    try{return await readOnce(file)}
+    catch(e){
+      if(e.message!=='FILE_CHANGED'||attempt===5)throw e
+      await delay(attempt*2)
+    }
+  }
+}
+
+// Bound the allocation even if the file grows after we check its size.
+async function readOnce(file){
   check(await stat(file,{bigint:true}))
   const handle=await open(file,'r')
   try {
