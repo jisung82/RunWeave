@@ -5,3 +5,4 @@ live.tmp
 .vscode/
 .claude/
 .codex/
+.mcp.json
