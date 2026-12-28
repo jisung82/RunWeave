@@ -83,11 +83,15 @@ test('pack never adds an id, unpack rejects a malformed error',()=>{
   assert.deepEqual(unpack({id:1,error:'BUSY'}),{id:1,error:'BUSY'})
 })
 
-async function connect(){
-  const child=spawn(process.execPath,[join(import.meta.dirname,'mcp.mjs'),root],{windowsHide:true})
-  const replies=new Map(),waiting=new Map()
+// Never leave a server running after a failed test: it would hang the test run.
+const children=[]
+after(()=>children.forEach(child=>child.kill()))
+async function connect(...flags){
+  const child=spawn(process.execPath,[...flags,join(import.meta.dirname,'mcp.mjs'),root],{windowsHide:true,stdio:['pipe','pipe','pipe',...flags.length?['ipc']:[]]})
+  children.push(child)
+  const replies=new Map(),waiting=new Map(),order=[]
   createInterface({input:child.stdout}).on('line',line=>{
-    const m=JSON.parse(line);replies.set(m.id,m);waiting.get(m.id)?.(m)
+    const m=JSON.parse(line);order.push(m.id);replies.set(m.id,m);waiting.get(m.id)?.(m)
   })
   const send=m=>child.stdin.write(JSON.stringify({jsonrpc:'2.0',...m})+'\n')
   const reply=id=>replies.has(id)?replies.get(id):new Promise(r=>waiting.set(id,r))
@@ -98,7 +102,17 @@ async function connect(){
   send({id:0,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'rw',version:'1'}}})
   await reply(0)
   send({method:'notifications/initialized'})
-  return {child,replies,send,reply,start,closed,exit}
+  return {child,replies,order,send,reply,start,closed,exit}
+}
+// Every id in `expected` is answered exactly once and nothing else is sent.
+// Values: an error name, or the number of result rows.
+function answered(c,expected){
+  assert.deepEqual(c.order.toSorted((a,b)=>a-b),[0,...Object.keys(expected).map(Number)])
+  for(const [id,want] of Object.entries(expected)){
+    const {result}=c.replies.get(Number(id)),body=JSON.parse(result.content[0].text)
+    assert.equal(body.error??body.results.length,want,'request '+id)
+    assert.equal(result.isError,typeof want==='string','request '+id)
+  }
 }
 const counts=m=>JSON.parse(m.result.content[0].text).results
 const large=Array(128).fill('big.txt')
@@ -124,17 +138,49 @@ test('requests received before end of input are answered, then the server exits'
     for(let id=1;id<=8;id++)c.start(id,['small.txt'])
     c.child.stdin.end()
     assert.equal(await c.exit(),0)
+    answered(c,Object.fromEntries(Array.from({length:8},(_,i)=>[i+1,1])))
     for(let id=1;id<=8;id++)assert.deepEqual(counts(c.replies.get(id)),[{counts:[2]}])
   }finally{c.child.kill()}
 })
-test('end of input does not wait for a long queue',{timeout:30000},async()=>{
+// Slow enough that no machine finishes one of these within the one second limit.
+const slow=(c,id)=>c.send({id,method:'tools/call',params:{name:'count_lines',arguments:{files:large,terms:Array.from({length:32},(_,i)=>'x'+i),cache:false}}})
+test('end of input answers every request within the time limit',{timeout:30000},async()=>{
   const c=await connect()
   try{
-    for(let id=1;id<=8;id++)c.start(id,large)
-    await settle()
+    c.start(1,['small.txt'])
+    for(let id=2;id<=10;id++)slow(c,id)
+    c.start(11,['small.txt'])
+    await c.reply(1)
     const t=performance.now()
     c.child.stdin.end()
     assert.equal(await c.exit(),0)
     assert.ok(performance.now()-t<3000)
+    // Eight fit in the queue. The rest are refused at once, not timed out.
+    const late=Object.fromEntries([2,3,4,5,6,7,8].map(id=>[id,'SHUTDOWN_TIMEOUT']))
+    answered(c,{1:1,...late,9:'BUSY',10:'BUSY',11:'BUSY'})
+  }finally{c.child.kill()}
+})
+test('cancelled requests stay unanswered when the server times out',{timeout:30000},async()=>{
+  const c=await connect()
+  try{
+    for(let id=1;id<=4;id++)slow(c,id)
+    await settle()
+    for(const requestId of [1,3])c.send({method:'notifications/cancelled',params:{requestId}})
+    c.child.stdin.end()
+    assert.equal(await c.exit(),0)
+    answered(c,{2:'SHUTDOWN_TIMEOUT',4:'SHUTDOWN_TIMEOUT'})
+  }finally{c.child.kill()}
+})
+test('stop signal answers unfinished requests with CLOSED',{timeout:30000},async()=>{
+  // Windows cannot deliver SIGTERM, so a preload raises the event when told to.
+  // Input stays open: the server has to exit on its own.
+  const c=await connect('--import','data:text/javascript,'+encodeURIComponent("process.once('message',late=>{process.disconnect();process.emit('SIGTERM');process.stdin.emit('data',Buffer.from(late))})"))
+  try{
+    for(let id=1;id<=3;id++)slow(c,id)
+    await settle()
+    // The message is one more request, arriving right after the signal.
+    c.child.send(JSON.stringify({jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'count_lines',arguments:{files:['small.txt'],terms:['x']}}})+'\n')
+    assert.equal(await c.exit(),0)
+    answered(c,{1:'CLOSED',2:'CLOSED',3:'CLOSED',4:'CLOSED'})
   }finally{c.child.kill()}
 })

@@ -12,11 +12,11 @@ if(!process.argv[2]||!isAbsolute(process.argv[2]))throw Error('Expected an absol
 const root=await realpath(process.argv[2])
 if(!(await stat(root)).isDirectory())throw Error('Not a directory')
 const pool=new Pool(root)
-const server=new McpServer({name:'runweave',version:'0.6.1'})
+const server=new McpServer({name:'runweave',version:'0.6.2'})
 const reply=(data,isError=false)=>({content:[{type:'text',text:JSON.stringify(data)}],isError})
 const queue=new Queue()
-const pending=new Set()
-let closing=false
+const pending=new Map()
+let stopped
 
 server.registerTool('count_lines',{
   description:'Count matching lines per literal (case sensitive) in project UTF-8 files. Results follow file order, counts follow term order. Check each error. Compact mode: rows are counts arrays or error strings, dict indexed by refs or runs [index,length,...], cols are per-term constants or vectors for n files.',
@@ -28,11 +28,15 @@ server.registerTool('count_lines',{
   }).strict(),
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 },(args,{signal})=>{
-  const job=count(args,signal)
-  pending.add(job)
+  // The SDK drops the reply once its own signal aborts, which is right for a
+  // client cancel. The server stops work through `own`, so it can still answer.
+  const own=new AbortController()
+  const job=count(args,AbortSignal.any([signal,own.signal]))
+  pending.set(job,own)
   return job.finally(()=>pending.delete(job))
 })
 async function count(args,signal){
+  if(stopped)return reply({error:stopped},true)
   if(Buffer.byteLength(JSON.stringify(args))>65536)return reply({error:'REQUEST_TOO_LARGE'},true)
   try{
     return await queue.submit(signal,async()=>{
@@ -40,12 +44,18 @@ async function count(args,signal){
       return reply(args.compact?pack({results}):{results},results.every(r=>r.error))
     })
   }catch(e){
-    return reply({error:['CANCELLED','BUSY','CLOSED'].includes(e.message)?e.message:'SEARCH_FAILED'},true)
+    if(stopped&&e.message==='CANCELLED')return reply({error:stopped},true)
+    return reply({error:['CANCELLED','BUSY'].includes(e.message)?e.message:'SEARCH_FAILED'},true)
   }
 }
-async function shutdown(){
-  if(closing)return
-  closing=true
+// Answer unfinished requests with the reason, then close. Closing the server
+// first would abort the SDK signals and lose those replies.
+async function shutdown(reason){
+  if(stopped)return
+  stopped=reason
+  for(const own of pending.values())own.abort()
+  await Promise.allSettled(pending.keys())
+  await tick()
   queue.close()
   await pool.close()
   await server.close()
@@ -54,12 +64,11 @@ async function shutdown(){
 // closes its end. Ticks let the SDK dispatch the last request and send replies.
 async function drain(){
   await tick()
-  await Promise.race([Promise.allSettled([...pending]),delay(1000,undefined,{ref:false})])
-  await tick()
-  await shutdown()
+  await Promise.race([Promise.allSettled(pending.keys()),delay(1000,undefined,{ref:false})])
+  await shutdown('SHUTDOWN_TIMEOUT')
 }
 process.stdin.once('end',drain)
-process.stdout.on('error',shutdown)
-process.once('SIGTERM',shutdown)
-process.once('SIGINT',shutdown)
+process.stdout.on('error',()=>shutdown('CLOSED'))
+process.once('SIGTERM',()=>shutdown('CLOSED'))
+process.once('SIGINT',()=>shutdown('CLOSED'))
 await server.connect(new StdioServerTransport())
