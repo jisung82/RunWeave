@@ -1,0 +1,7 @@
+node_modules/
+live.tmp
+.env*
+*.log
+.vscode/
+.claude/
+.codex/

@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RunWeave · 실행 비교</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f8;color:#16263d;margin:0;font:15px "Segoe UI","Malgun Gothic",sans-serif}main{max-width:1100px;margin:4vh auto;padding:20px}header,section{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #cdd6df;padding-bottom:15px}strong{font:700 20px Consolas;color:#174dc8}h1{font-size:30px;letter-spacing:-1px;margin:28px 0 6px}p,small{color:#52647b;line-height:1.65}article{background:white;border:1px solid #dce3eb;border-radius:14px;flex:1;min-width:300px;padding:22px}h2{margin:0 0 6px;font-size:21px}.row{margin-top:18px;font-size:14px}.row b{float:right;font:600 14px Consolas}i{display:block;height:8px;border-radius:5px;background:#e8edf4;margin-top:7px}em{display:block;border-radius:5px;height:100%;background:#8295af;min-width:2px}.cli em{background:#1759dc}.hot em{background:#18816a}.cli,.hot{font-weight:700}progress{width:100%;height:8px;accent-color:#1759dc;margin:10px 0 22px}button{background:white;border:1px solid #cad3e3;padding:8px 14px;border-radius:7px;cursor:pointer}#status{color:#14705a;font-weight:700}footer{margin-top:20px}body{font-variant-numeric:tabular-nums}
+</style><main><header><strong>RunWeave</strong><span id="status">결과 로딩 중</span><button id="metric">P95 보기</button></header>
+<h1>검색어 6개 · 실행 시간 비교</h1><p id="sub"></p><progress id="bar"></progress><section id="cards"></section>
+<footer><p>파랑은 매번 새로 시작하는 Node CLI, 초록은 실행 중인 Node 내부 호출입니다. 내부 호출은 통신과 시작 시간을 제외합니다. 모든 방식에서 파일을 다시 읽습니다.</p><small id="versions"></small></footer></main>
+<script>
+const el=id=>document.getElementById(id),labels={separate:'Sill 개별 실행',batch:'Sill 일괄 실행',parallel:'Sill 병렬 실행',direct:'Sill 간소화 rg',awk:'Sill 단일 스캔 awk',cli:'RunWeave CLI',hot:'RunWeave 내부 호출'}
+let last,p95=false
+el('metric').onclick=()=>{p95=!p95;if(last)showReport(last)}
+function metric(a){let v=a.slice().sort((a,b)=>a-b),n=v.length;return n?(p95?v[Math.ceil(n*.95)-1]:(v[(n-1)>>1]+v[n>>1])/2):0}
+window.showReport=r=>{
+last=r;el('metric').textContent=p95?'중앙값 보기':'P95 보기'
+el('status').textContent=({running:'검증 중',pass:'결과 일치',fail:'검증 실패'})[r.state]+'   '+r.done+' / '+r.total
+el('bar').max=r.total;el('bar').value=r.done
+el('sub').textContent=(p95?'P95':'중앙값')+' · 방식별 '+r.rounds+'회 · 짧을수록 빠름 · '+r.terms.join(' / ')
+el('versions').textContent=[r.sill,r.rg,'Node '+r.node].join('    ·    ')
+el('cards').innerHTML=r.sets.map(s=>{let v=Object.values(s.results).map(metric),max=Math.max(1,...v);return '<article><h2>'+s.n.toLocaleString()+'줄</h2><small>'+s.bytes.toLocaleString()+' bytes</small>'+Object.keys(labels).map(k=>{let m=metric(s.results[k]);return '<div class="row '+k+'"><b>'+(m?m.toFixed(2)+' ms':'—')+'</b>'+labels[k]+'<i><em style="width:'+100*m/max+'%"></em></i></div>'}).join('')+'</article>'}).join('')
+}
+function poll(){let s=document.createElement('script');s.src='live.js?t='+Date.now();s.onload=s.onerror=()=>{s.remove();setTimeout(poll,1000)};document.head.append(s)}poll()
+</script></html>
+
