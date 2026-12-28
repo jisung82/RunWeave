@@ -36,3 +36,16 @@ test('concurrent calls, changed file, no-match',async()=>{
   const results=await Promise.all(Array.from({length:6},(_,i)=>request({terms:[i%2?'abc':'xyz']})))
   results.forEach((r,i)=>assert.deepEqual(parse(r).results,[{counts:[i%2?0:1]}]))
 })
+test('MCP abort followed by a successful tool call',async()=>{
+  const controller=new AbortController()
+  const large='cancel.txt'
+  await writeFile(join(root,large),'ab\n'.repeat(50000))
+  const task=client.callTool({name:'count_lines',arguments:{
+    files:Array(128).fill(large),terms:['ab','b'],cache:false
+  }},undefined,{signal:controller.signal,timeout:10000})
+  const timer=setTimeout(()=>controller.abort(),5)
+  try{await assert.rejects(task,e=>e.name==='AbortError'||/abort/i.test(e.message))}
+  finally{clearTimeout(timer)}
+  const next=await request({files:[large],terms:['ab','z']})
+  assert.deepEqual(parse(next).results,[{counts:[50000,0]}])
+})

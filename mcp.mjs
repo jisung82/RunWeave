@@ -3,6 +3,7 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js'
 import {z} from 'zod'
 import {realpath,stat} from 'node:fs/promises'
 import {isAbsolute} from 'node:path'
+import {Queue} from './queue.mjs'
 import {Pool} from './pool.mjs'
 import {pack} from './codec.mjs'
 
@@ -10,9 +11,10 @@ if(!process.argv[2]||!isAbsolute(process.argv[2]))throw Error('Expected an absol
 const root=await realpath(process.argv[2])
 if(!(await stat(root)).isDirectory())throw Error('Not a directory')
 const pool=new Pool(root)
-const server=new McpServer({name:'runweave',version:'0.5.0'})
+const server=new McpServer({name:'runweave',version:'0.6.0'})
 const reply=(data,isError=false)=>({content:[{type:'text',text:JSON.stringify(data)}],isError})
-let tail=Promise.resolve(),pending=0,closing=false
+const queue=new Queue()
+let closing=false
 
 server.registerTool('count_lines',{
   description:'Count matching lines per literal (case sensitive) in project UTF-8 files. Results follow file order, counts follow term order. Check each error. Compact mode: rows are counts arrays or error strings, dict indexed by refs or runs [index,length,...], cols are per-term constants or vectors for n files.',
@@ -24,20 +26,21 @@ server.registerTool('count_lines',{
   }).strict(),
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}
 },async(args,{signal})=>{
-  if(closing||pending>=8)return reply({error:'BUSY'},true)
+
   if(Buffer.byteLength(JSON.stringify(args))>65536)return reply({error:'REQUEST_TOO_LARGE'},true)
-  pending++
-  const job=tail.then(async()=>{
-    if(closing||signal.aborted)return reply({error:'CANCELLED'},true)
-    const results=await pool.run(args.files,args.terms,args.cache)
-    return reply(args.compact?pack({results}):{results},results.every(r=>r.error))
-  })
-  tail=job.catch(()=>{}).finally(()=>{pending--})
-  return job
+  try{
+    return await queue.submit(signal,async()=>{
+      const results=await pool.run(args.files,args.terms,args.cache,signal)
+      return reply(args.compact?pack({results}):{results},results.every(r=>r.error))
+    })
+  }catch(e){
+    return reply({error:['CANCELLED','BUSY','CLOSED'].includes(e.message)?e.message:'SEARCH_FAILED'},true)
+  }
 })
 async function shutdown(){
   if(closing)return
   closing=true
+  queue.close()
   await pool.close()
   await server.close()
 }

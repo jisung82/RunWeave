@@ -2,9 +2,10 @@
   "name": "runweave",
   "private": true,
   "scripts": {
-    "test": "node --test tests.mjs worker-tests.mjs batch-tests.mjs cache-tests.mjs codec-tests.mjs mcp-tests.mjs",
+    "test": "node --test tests.mjs worker-tests.mjs batch-tests.mjs cache-tests.mjs codec-tests.mjs mcp-tests.mjs deep-tests.mjs",
     "bench": "node g4-bench.mjs",
-    "setup:mcp": "node setup-mcp.mjs"
+    "setup:mcp": "node setup-mcp.mjs",
+    "stress": "node --expose-gc stress.mjs"
   },
   "devDependencies": {
     "js-tiktoken": "1.0.21"

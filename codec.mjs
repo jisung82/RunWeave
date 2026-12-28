@@ -24,31 +24,61 @@ export function pack(reply) {
 }
 
 export function unpack(reply) {
-  if(reply.cols){
-    const {id,n,cols}=reply
-    if(!Number.isInteger(n)||n<1||n>128||!Array.isArray(cols)||cols.length>32||
-      cols.some(col=>Array.isArray(col)?col.length!==n||!col.every(Number.isSafeInteger):!Number.isSafeInteger(col)))
-      throw Error('BAD_COLUMNS')
-    return {id,results:Array.from({length:n},(_,i)=>({counts:cols.map(col=>Array.isArray(col)?col[i]:col)}))}
+  if(!reply || typeof reply!=='object' || Array.isArray(reply))throw Error('BAD_REPLY')
+  const has=key=>Object.hasOwn(reply,key)
+  const envelope=results=>has('id')?{id:reply.id,results}:{results}
+  const count=v=>Number.isSafeInteger(v)&&v>=0
+  const bounded=(a,max)=>Array.isArray(a)&&a.length>0&&a.length<=max
+  const checkRows=rows=>{
+    if(!bounded(rows,128))throw Error('BAD_SIZE')
+    let width
+    for(const row of rows){
+      if(typeof row==='string'&&row.length)continue
+      if(!bounded(row,32)||!row.every(count)|| (width!==undefined&&width!==row.length))
+        throw Error('BAD_ROW')
+      width=row.length
+    }
   }
-  if(!reply.dict&&!reply.rows)return reply
-  const {id,dict,refs,runs}=reply
+  const shapes=['dict','cols','rows','results','error'].filter(has)
+  if(shapes.length!==1 || (!has('dict')&&(has('refs')||has('runs'))) || (has('n')&&!has('cols')))
+    throw Error('BAD_REPLY')
+  if(has('error'))return reply
+  if(has('results')){
+    if(!bounded(reply.results,128))throw Error('BAD_SIZE')
+    checkRows(reply.results.map(r=>{
+      if(r&&Array.isArray(r.counts)&&!Object.hasOwn(r,'error'))return r.counts
+      if(r&&typeof r.error==='string'&&!Object.hasOwn(r,'counts'))return r.error
+      throw Error('BAD_ROW')
+    }))
+    return reply
+  }
+  if(has('cols')){
+    const {n,cols}=reply
+    if(!Number.isInteger(n)||n<1||n>128||!bounded(cols,32)||
+      cols.some(col=>Array.isArray(col)?col.length!==n||!col.every(count):!count(col)))
+      throw Error('BAD_COLUMNS')
+    return envelope(Array.from({length:n},(_,i)=>({counts:cols.map(col=>Array.isArray(col)?col[i]:col)})))
+  }
   let rows=reply.rows
-  if(!rows){
-    const indices=refs??[]
-    if(!refs){
-      if(!Array.isArray(runs)||runs.length%2)throw Error('BAD_RUNS')
+  if(has('dict')){
+    const {dict,refs,runs}=reply
+    checkRows(dict)
+    if(has('refs')===has('runs'))throw Error('BAD_REPLY')
+    const indices=has('refs')?refs:[]
+    if(has('runs')){
+      if(!bounded(runs,256)||runs.length%2)throw Error('BAD_RUNS')
       for(let i=0;i<runs.length;i+=2){
         const n=runs[i+1]
         if(!Number.isInteger(n)||n<1||n>128-indices.length)throw Error('BAD_RUNS')
         for(let k=0;k<n;k++)indices.push(runs[i])
       }
     }
-    if(indices.length>128)throw Error('BAD_SIZE')
+    if(!bounded(indices,128))throw Error('BAD_SIZE')
     rows=indices.map(i=>{
       if(!Number.isInteger(i)||i<0||i>=dict.length)throw Error('BAD_REF')
       return dict[i]
     })
   }
-  return {id,results:rows.map(row=>Array.isArray(row)?{counts:[...row]}:{error:row})}
+  checkRows(rows)
+  return envelope(rows.map(row=>Array.isArray(row)?{counts:[...row]}:{error:row}))
 }

@@ -1,35 +1,48 @@
 import {Worker} from 'node:worker_threads'
 import {availableParallelism} from 'node:os'
 
-// A single JSONL client sends one batch at a time. Each lane handles a
-// disjoint, stable subset of positions and stays alive between batches.
 export class Pool {
-  lanes = []
-  constructor(root, width=Math.min(4,availableParallelism())) {
-    if (!Number.isInteger(width) || width<1 || width>8) throw Error('BAD_WIDTH')
+  lanes=[]
+  constructor(root,width=Math.min(4,availableParallelism())){
+    if(!Number.isInteger(width)||width<1||width>8)throw Error('BAD_WIDTH')
     this.root=root
     this.width=width
   }
-  async run(files,terms,cache=true) {
-    if (!Array.isArray(files)||!files.length||files.length>128) throw Error('BAD_BATCH')
-    if (this.busy) throw Error('BUSY')
+  async run(files,terms,cache=true,signal){
+    if(this.closing)throw Error('CLOSED')
+    if(signal?.aborted)throw Error('CANCELLED')
+    if(!Array.isArray(files)||!files.length||files.length>128)throw Error('BAD_BATCH')
+    if(this.busy)throw Error('BUSY')
     this.busy=true
-    try {
+    let stopping
+    const abort=()=>{stopping=this.stopLanes()}
+    signal?.addEventListener('abort',abort,{once:true})
+    try{
       const size=Math.min(files.length,this.width)
       const output=new Array(files.length)
-      await Promise.all(Array.from({length:size},async (_,i)=>{
-        const lane=this.lanes[i] ??= this.start(i)
+      // Do not release the batch lock until every posted job has settled,
+      // even if one worker cannot start or clone a message.
+      const jobs=await Promise.allSettled(Array.from({length:size},async (_,i)=>{
+        const lane=this.lanes[i]??=this.start(i)
         const subset=files.filter((_,j)=>j%size===i)
-        const results=await new Promise(resolve=>{
+        const results=await new Promise((resolve,reject)=>{
           lane.pending=resolve
-          lane.worker.postMessage({files:subset,terms,cache})
+          try{lane.worker.postMessage({files:subset,terms,cache})}
+          catch(e){lane.pending=null;reject(e)}
         })
         subset.forEach((_,j)=>{output[i+size*j]=results?.[j]??{error:'LANE_EXIT'}})
       }))
+      if(signal?.aborted)throw Error('CANCELLED')
+      if(this.closing)throw Error('CLOSED')
+      const failure=jobs.find(job=>job.status==='rejected')
+      if(failure)throw failure.reason
       return output
-    } finally { this.busy=false }
+    }finally{
+      signal?.removeEventListener('abort',abort)
+      try{if(stopping)await stopping}finally{this.busy=false}
+    }
   }
-  start(i) {
+  start(i){
     const worker=new Worker(new URL('./lane.mjs',import.meta.url),{workerData:this.root})
     const lane={worker}
     const settle=value=>{lane.pending?.(value);lane.pending=null}
@@ -42,8 +55,12 @@ export class Pool {
     worker.on('exit',failed)
     return lane
   }
-  async close() {
-    await Promise.all(this.lanes.map(l=>l?.worker.terminate()))
+  stopLanes(){
+    const old=this.lanes
     this.lanes=[]
+    return Promise.all(old.map(l=>l?.worker.terminate()))
+  }
+  close(){
+    return this.closing??=this.stopLanes()
   }
 }
