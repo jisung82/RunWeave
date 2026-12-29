@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 465" width="800" height="465" font-family="Arial, sans-serif" fill="#eaf3ff">
-<title>RunWeave | Batch search latency across 16 rounds</title>
+<title>RunWeave | 16.6× speedup, 94.0% lower median latency with four threads and caching vs serial</title>
 <rect width="800" height="465" rx="18" fill="#101e32"/>
 <text x="32" y="44" font-size="29" fill="#ffffff" font-weight="700">RunWeave   /   Batch search latency</text>
 <text x="32" y="77" font-size="19" fill="#b8c9df" font-weight="400">8 files × 48,000 lines   ·   6 terms   ·   16 warm runs   ·   Lower is better</text>
@@ -57,8 +57,17 @@
 <circle cx="478" cy="284.96" r="4" fill="#80baff"/>
 <circle cx="510" cy="285.51" r="4" fill="#80baff"/>
 <circle cx="542" cy="286.79" r="4" fill="#80baff"/>
-<text x="583" y="255" font-size="19" fill="#80baff" font-weight="600">4 threads</text>
-<text x="583" y="285" font-size="25" fill="#fff" font-weight="700">25.86 ms</text>
+<path d="M110 177V260 M99 249L110 260L121 249" fill="none" stroke="#80baff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="133" y="192" width="176" height="48" rx="10" fill="#19375b"/>
+<text x="221" y="224" text-anchor="middle" font-size="25" font-weight="700" fill="#9acaff">2.86× faster</text>
+<path d="M565 150V347 M553 335L565 347L577 335" fill="none" stroke="#51e1ba" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="326" y="179" width="212" height="82" rx="12" fill="#51e1ba"/>
+<text x="432" y="217" text-anchor="middle" font-size="39" font-weight="800" fill="#082d2b">16.6×</text>
+<text x="432" y="244" text-anchor="middle" font-size="17" font-weight="700" fill="#082d2b">4 THREADS + CACHE</text>
+<text x="583" y="219" font-size="19" fill="#80baff" font-weight="600">4 threads</text>
+<text x="583" y="249" font-size="25" fill="#fff" font-weight="700">25.86 ms</text>
+<path d="M594 261v19m-7-7 7 7 7-7" fill="none" stroke="#80baff" stroke-width="3"/>
+<text x="611" y="280" font-size="22" font-weight="700" fill="#80baff">65.0% vs serial</text>
 <polyline points="62,346.07 94,345.57 126,348.49 158,346.07 190,346.83 222,347.71 254,348.13 286,347.15 318,348.61 350,346.26 382,348 414,347.45 446,348.4 478,346.65 510,346.34 542,348.29" fill="none" stroke="#51e1ba" stroke-width="3.5"/>
 <circle cx="62" cy="346.07" r="4" fill="#51e1ba"/>
 <circle cx="94" cy="345.57" r="4" fill="#51e1ba"/>
@@ -78,5 +87,7 @@
 <circle cx="542" cy="348.29" r="4" fill="#51e1ba"/>
 <text x="583" y="328" font-size="19" fill="#51e1ba" font-weight="600">4 threads + cache</text>
 <text x="583" y="358" font-size="25" fill="#fff" font-weight="700">4.46 ms</text>
+<path d="M594 371v19m-7-7 7 7 7-7" fill="none" stroke="#51e1ba" stroke-width="3"/>
+<text x="611" y="390" font-size="22" font-weight="700" fill="#51e1ba">94.0% vs serial</text>
 <text x="32" y="444" font-size="16" fill="#b8c9df" font-weight="400">Windows  ·  Node.js 24.24.0  ·  Dec 29, 2026  ·  Same files and terms in every round</text>
 </svg>

@@ -10,7 +10,9 @@ RunWeave is a Node.js [Model Context Protocol (MCP)](G5.md) server and CLI for c
 
 **16.6× faster than serial search** with four threads and caching on repeated, identical queries. [Raw timings](batch-20261229.json) · [Benchmark details](#검색-성능-측정-2026-12-29)
 
-같은 파일 8개와 검색어 6개로 16회 반복 측정했습니다. 4스레드와 캐시를 함께 사용하면 검색 시간 중앙값이 73.84ms에서 4.46ms로 줄었습니다.
+**73.84 ms → 4.46 ms　｜　검색 시간 94.0% 감소 ↓　｜　16.6배 빠름**
+
+같은 파일 8개와 검색어 6개로 16회 반복 측정한 중앙값입니다. 직렬 검색과 비교해 4스레드만 사용하면 **65.0% 감소(2.86배)**, 캐시까지 사용하면 **94.0% 감소(16.6배)**했습니다.
 
 ## 빠른 시작
 
