@@ -1,0 +1,31 @@
+name: G7 regression and memory comparison
+on:
+  push:
+    branches: [verify-g7-10786e3]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 10786e3e8bffd54fba20277683c8022d543e6ba3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f4d61b9ad0d0b6ddc67e8d97d76ba1aca93e7526
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run stress
+      - run: node memory-bench.mjs baseline
