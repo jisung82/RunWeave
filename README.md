@@ -1,6 +1,10 @@
-# RunWeave
+# RunWeave — Local file search MCP server for Claude Code and Codex
 
-**런위브**는 로컬 UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 같은 줄에 같은 검색어가 여러 번 나와도 한 번만 셉니다. 대소문자를 구분하며 정규식과 폴더 탐색은 지원하지 않습니다.
+RunWeave is a Node.js [Model Context Protocol (MCP)](G5.md) server and CLI for counting matching lines in local UTF-8 files. Its `count_lines` tool checks up to 32 literal strings across 128 files per request and returns counts per file and term without sending file contents to the agent.
+
+[English quick start](#english-quick-start) · [한국어 빠른 시작](#빠른-시작) · [Benchmarks](benchmark-20261229.svg)
+
+**런위브**는 Claude Code와 Codex에서 사용할 수 있는 로컬 파일 검색용 MCP 서버이자 명령줄 도구입니다. UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 같은 줄에 같은 검색어가 여러 번 나와도 한 번만 셉니다. 대소문자를 구분하며 정규식과 폴더 탐색은 지원하지 않습니다.
 
 ## 빠른 시작
 
@@ -66,6 +70,32 @@ Claude Code에서 서버를 승인하거나 Codex에서 프로젝트를 다시 �
 단일 파일은 CLI 실행 시간을 포함합니다. 상주 워커의 첫 요청은 512줄에서 60.91 ms, 65,536줄에서 66.48 ms였습니다. 배치는 캐시 없이 4스레드만 사용해도 직렬 대비 중앙값 기준 2.86배 빨랐습니다. 캐시 효과는 파일과 검색어가 동일한 반복 요청에 해당합니다. 배치 P95는 표본 16개의 최댓값입니다.
 
 [단일 파일 원본](single-20261229.json) · [배치 원본](batch-20261229.json) · `worker-bench.mjs`와 `g4-bench.mjs`의 시간 측정 구간을 사용했습니다. MCP 통신과 토큰 압축은 이번 측정에서 제외했습니다.
+
+## English quick start
+
+With Node.js installed, try a case-sensitive search from the repository root. Each number counts lines containing the corresponding term, even if that term occurs several times on a line.
+
+```sh
+node scan.mjs scan.mjs import export
+# [4,2]
+```
+
+### Connect Claude Code or Codex
+
+Run these commands to use this checkout as your search root.
+
+```sh
+npm ci --ignore-scripts
+npm run setup:mcp
+```
+
+For another project, install dependencies in RunWeave, then run `node /absolute/path/to/RunWeave/setup-mcp.mjs` from the target project instead of the second command. Use a trusted folder. Hidden files are searchable. Setup creates local Claude Code and Codex configuration files without overwriting existing ones.
+
+Approve the server in Claude Code or reopen the project in Codex. Try this prompt in the RunWeave checkout.
+
+> Use RunWeave’s count_lines to count lines containing import and export in scan.mjs and worker.mjs. Show a table by file.
+
+Supply explicit paths relative to the project root. The tool does not discover files or evaluate regular expressions. For repeated searches, workers reread each file and reuse cached counts only when its bytes match. [View the local benchmark chart](benchmark-20261229.svg). Timings exclude model inference and MCP transport.
 
 ## 이전 버전의 측정 결과
 
