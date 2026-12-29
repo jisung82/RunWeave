@@ -104,3 +104,48 @@ test('independent oracle for 200 edits with BOM, CRLF, Unicode and duplicate ter
     assert.deepEqual(await index.query(path,terms),expected)
   }
 })
+
+test('block boundaries, very long lines, BOM and UTF-8 agree with whole-file oracle',async()=>{
+  const terms=['😀','한','x','x','absent','\ufeff','한😀','abc','xy']
+  for(const offset of [-5,-1,0,1,8,65536]){
+    const text='\ufeff'+'x'.repeat(65535)+'\n\ufeff한😀\r\n'+'y'.repeat(65536+offset)+
+      '한😀abc\n'+('ab한😀x\r\n'.repeat(24000))+'한😀abc'
+    await writeFile(path,text)
+    const lines=text.slice(1).split('\n')
+    const expected=terms.map(t=>lines.filter(l=>l.includes(t)).length)
+    assert.deepEqual(await scan(path,terms),expected)
+    assert.deepEqual(await index.query(path,terms),expected)
+  }
+})
+test('large input validates the tail even if all terms are absent',async()=>{
+  const prefix=Buffer.alloc(200000,97)
+  for(const [tail,error] of [[[0],/Binary/],[[255],/encoded data/],[[0,240],/encoded data/]]){
+    await writeFile(path,Buffer.concat([prefix,Buffer.from(tail)]))
+    await assert.rejects(scan(path,['missing']),error)
+  }
+})
+test('spare buffers do not alias parallel reads or cached bytes',async()=>{
+  const a=join(root,'large-a'),b=join(root,'large-b')
+  const size=1024*1024
+  await Promise.all([writeFile(a,'a'.repeat(size)),writeFile(b,'b'.repeat(size))])
+  const terms=['a','b']
+  const c=new CountIndex()
+  for(let i=0;i<4;i++){
+    assert.deepEqual(await c.query(a,terms),[1,0])
+    assert.deepEqual(await Promise.all([scan(b,terms),scan(a,terms),c.query(b,terms)]),
+      [[0,1],[1,0],[0,1]])
+    assert.equal(c.entries.get(a).bytes[0],97)
+    assert.equal(c.entries.get(b).bytes[0],98)
+  }
+  await writeFile(a,'b'.repeat(size))
+  assert.deepEqual(await c.query(a,terms),[0,1])
+})
+
+test('sparse and dense literals preserve order across changing blocks',async()=>{
+  const text='a\n'.repeat(32768)+'한😀\r\n'.repeat(12000)+'z'.repeat(66000)
+  const terms=['z','b','한','a','한','a','😀','\ufeff']
+  await writeFile(path,text)
+  const expected=[1,0,12000,32768,12000,32768,12000,0]
+  assert.deepEqual(await scan(path,terms),expected)
+  assert.deepEqual(await index.query(path,terms),expected)
+})

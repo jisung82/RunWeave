@@ -12,7 +12,7 @@ async function run(folder,kind){
   const Target=folder==='current'?Pool:(await import(pathToFileURL(join(folder,'pool.mjs')))).Pool
   const root=await realpath(await mkdtemp(join(tmpdir(),'rw-mem-')))
   const p=new Target(root,4)
-  const large=kind==='large'
+  const large=kind==='large'||kind==='cached'
   const files=Array.from({length:large?4:40},(_,i)=>i+'.txt')
   const line='abc'.padEnd(127,'x')+'\n'
   const rows=large?131072:2
@@ -24,7 +24,7 @@ async function run(folder,kind){
     for(let i=-2;i<rounds;i++){
       if(i===0)start=performance.now()
       const names=large?files:Array.from({length:16},(_,j)=>files[(i+j+40)%40])
-      const result=await p.run(names,['abc','missing'],!large&&i%9!==0)
+      const result=await p.run(names,['abc','missing'],kind==='cached'||(!large&&i%9!==0))
       assert.deepEqual(result,names.map(()=>({counts:[rows,0]})))
       if(large||(i+1)%1000===0)samples.push(mib(process.memoryUsage().rss))
     }
@@ -35,9 +35,9 @@ if(process.argv[2]==='--child'){
   console.log(JSON.stringify(await run(process.argv[3],process.argv[4])))
 }else{
   const base=process.argv[2]
-  for(const kind of ['large','small']){
+  for(const kind of ['large','cached','small']){
     const order=base?[base,'current']:['current']
-    if(kind==='large')order.push(...[...order].reverse())
+    if(kind!=='small')order.push(...[...order].reverse())
     for(const folder of order){
       const output=execFileSync(process.execPath,[import.meta.filename,'--child',folder,kind],
         {encoding:'utf8',timeout:300000})

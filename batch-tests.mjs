@@ -40,3 +40,16 @@ test('initial and replacement workers use the young generation budget',async()=>
     }
   }finally{await p.close()}
 })
+test('one dispatch per distinct path only with caching, separate result arrays',async()=>{
+  const p=new Pool(root,4)
+  try{
+    const files=Array(12).fill('scan.mjs')
+    const rows=await p.run(files,['export'])
+    assert.equal(p.lanes.length,1)
+    assert.equal(rows.length,12)
+    rows[0].counts[0]=99
+    assert.deepEqual(rows[1],{counts:[2]})
+    assert.deepEqual(await p.run(files,['export'],false),files.map(()=>({counts:[2]})))
+    assert.equal(p.lanes.length,4)
+  }finally{await p.close()}
+})

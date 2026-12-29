@@ -18,6 +18,16 @@ export class Pool {
     const abort=()=>{stopping=this.stopLanes()}
     signal?.addEventListener('abort',abort,{once:true})
     try{
+      // Only exact repeats within a cache-enabled request share a read.
+      let positions
+      if(cache!==false && files.length>1){
+        const seen=new Map()
+        for(const name of files)if(!seen.has(name))seen.set(name,seen.size)
+        if(seen.size!==files.length){
+          positions=files.map(name=>seen.get(name))
+          files=[...seen.keys()]
+        }
+      }
       const size=Math.min(files.length,this.width)
       const output=new Array(files.length)
       // Do not release the batch lock until every posted job has settled,
@@ -36,6 +46,10 @@ export class Pool {
       if(this.closing)throw Error('CLOSED')
       const failure=jobs.find(job=>job.status==='rejected')
       if(failure)throw failure.reason
+      if(positions)return positions.map(i=>{
+        const row=output[i]
+        return row.counts?{counts:row.counts.slice()}:{...row}
+      })
       return output
     }finally{
       signal?.removeEventListener('abort',abort)

@@ -12,9 +12,9 @@ export class CountIndex {
   }
   async query(file,terms) {
     validateTerms(terms)
-    const bytes=await snapshot(file)
     const previous=this.entries.get(file)
-    const index=previous?.bytes.equals(bytes)?previous.index:new Map()
+    const bytes=await snapshot(file,previous?.bytes)
+    const index=previous?.bytes===bytes?previous.index:new Map()
     const missing=[...new Set(terms.filter(t=>!index.has(t)))]
     if(missing.length){
       const counts=countLines(bytes,missing)

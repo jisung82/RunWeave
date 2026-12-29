@@ -9,7 +9,7 @@ function outside(root,path) {
   return isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep)
 }
 export async function search(root,file,terms,cache=true) {
-  if(typeof file!=='string'||!file||isAbsolute(file)||/[:\0]/.test(file)
+  if(typeof file!=='string'||!file||!file.isWellFormed()||isAbsolute(file)||/[:\0]/.test(file)
       ||outside(root,resolve(root,file)))return {error:'BAD_PATH'}
   try {
     // Check each directory before looking up a child through a link.

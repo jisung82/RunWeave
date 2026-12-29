@@ -1,4 +1,4 @@
-import {snapshot,countLines} from './snapshot.mjs'
+import {countFile} from './snapshot.mjs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 
@@ -8,7 +8,7 @@ export function validateTerms(terms){
 }
 export async function scan(file,terms){
   validateTerms(terms)
-  return countLines(await snapshot(file),terms)
+  return countFile(file,terms)
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   console.log(JSON.stringify(await scan(process.argv[2],process.argv.slice(3))))

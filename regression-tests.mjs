@@ -142,8 +142,8 @@ test('requests received before end of input are answered, then the server exits'
     for(let id=1;id<=8;id++)assert.deepEqual(counts(c.replies.get(id)),[{counts:[2]}])
   }finally{c.child.kill()}
 })
-// Slow enough that no machine finishes one of these within the one second limit.
-const slow=(c,id)=>c.send({id,method:'tools/call',params:{name:'count_lines',arguments:{files:large,terms:Array.from({length:32},(_,i)=>'x'+i),cache:false}}})
+// Use dense hits so the absent-term fast path cannot bypass the timeout workload.
+const slow=(c,id)=>c.send({id,method:'tools/call',params:{name:'count_lines',arguments:{files:large,terms:Array(32).fill('x'),cache:false}}})
 test('end of input answers every request within the time limit',{timeout:30000},async()=>{
   const c=await connect()
   try{

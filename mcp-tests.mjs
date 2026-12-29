@@ -49,3 +49,11 @@ test('MCP abort followed by a successful tool call',async()=>{
   const next=await request({files:[large],terms:['ab','z']})
   assert.deepEqual(parse(next).results,[{counts:[50000,0]}])
 })
+test('invalid filename must not resolve to the replacement-character file',async()=>{
+  await writeFile(join(root,'a\ufffd.txt'),'abc')
+  for(const cache of [true,false])for(const compact of [true,false]){
+    const files=['a\ud800.txt','a\udfff.txt','a\ufffd.txt','a\ufffd.txt']
+    const res=unpack(parse(await request({files,cache,compact})))
+    assert.deepEqual(res.results,[{error:'BAD_PATH'},{error:'BAD_PATH'},{counts:[0,1]},{counts:[0,1]}])
+  }
+})

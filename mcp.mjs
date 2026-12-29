@@ -12,7 +12,7 @@ if(!process.argv[2]||!isAbsolute(process.argv[2]))throw Error('Expected an absol
 const root=await realpath(process.argv[2])
 if(!(await stat(root)).isDirectory())throw Error('Not a directory')
 const pool=new Pool(root)
-const server=new McpServer({name:'runweave',version:'0.6.2'})
+const server=new McpServer({name:'runweave',version:'0.7.0'})
 const reply=(data,isError=false)=>({content:[{type:'text',text:JSON.stringify(data)}],isError})
 const queue=new Queue()
 const pending=new Map()
