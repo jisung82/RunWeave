@@ -1,0 +1,28 @@
+name: RunWeave worker memory verification
+on:
+  push:
+    branches: [check-memory-f4d61b9]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f4d61b9ad0d0b6ddc67e8d97d76ba1aca93e7526
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 957cb4bb42380d617cbcf6ccea0ff49abad21349
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --version
+      - run: npm test
+      - run: npm run stress
+      - run: node memory-bench.mjs baseline
