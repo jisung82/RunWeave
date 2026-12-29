@@ -1,10 +1,11 @@
 import {test,after} from 'node:test'
-import {spawn} from 'node:child_process'
+import {spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
-import {mkdtemp,writeFile,rm,symlink,mkdir} from 'node:fs/promises'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {mkdtemp,writeFile,rm,symlink,mkdir,lstat,realpath,stat} from 'node:fs/promises'
+import {tmpdir,homedir} from 'node:os'
+import {join,dirname,relative,sep} from 'node:path'
+import {randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 
 const temp=await mkdtemp(join(tmpdir(),'rw-test-'))
@@ -36,12 +37,41 @@ test('reject absolute paths, traversal and stream names',async()=>{
   for(const path of ['../secret',join(dir,file),'name:stream'])
     assert.deepEqual(await ask(request(3,{file:path})),{id:3,error:'BAD_PATH'})
 })
-test('reject links pointing outside root',async t=>{
+test('nested files and missing files inside root keep their normal results',async()=>{
+  await mkdir(join(dir,'nested'))
+  await writeFile(join(dir,'nested','sample'),'x')
+  for(const cache of [true,false]){
+    const files=['nested/sample','nested/missing']
+    assert.deepEqual(await ask(request(8,{files,cache})),
+      {id:8,results:[{counts:[0,0,1]},{error:'ENOENT'}]})
+  }
+})
+test('reject links pointing outside root before resolving children',async t=>{
   const other=join(temp,'sibling')
   await mkdir(other)
-  try { await symlink(other,join(dir,'link'),process.platform==='win32'?'junction':'dir') }
-  catch(e){ if(e.code==='EPERM')return t.skip('Link creation denied'); throw e }
-  assert.equal((await ask(request(4,{file:'link'}))).error,'BAD_PATH')
+  await writeFile(join(other,'sample'),'x')
+  let root=dir, link='link'
+  try { await symlink(other,join(dir,link),process.platform==='win32'?'junction':'dir') }
+  catch(e){
+    if(e.code!=='EPERM'||process.platform!=='win32')throw e
+    // Read-only fallback on Windows hosts that deny junction creation.
+    root=await realpath(dirname(homedir()))
+    link='All Users'
+    const junction=join(root,link)
+    assert.ok((await lstat(junction)).isSymbolicLink())
+    assert.ok((await stat(junction)).isDirectory())
+    assert.ok(relative(root,await realpath(junction)).startsWith('..'+sep))
+    t.diagnostic('Using existing Windows All Users junction')
+  }
+  const files=[link,join(link,randomUUID())]
+  if(root===dir)files.push(join(link,'sample'))
+  const input=[request(4,{file:link}),request(9,{files,cache:false}),request(10,{files})]
+  const result=spawnSync(process.execPath,[join(import.meta.dirname,'worker.mjs'),root],
+    {input:input.join('\n')+'\n',encoding:'utf8',timeout:10000,windowsHide:true})
+  assert.equal(result.status,0,result.error?.message??result.stderr)
+  const results=files.map(()=>({error:'BAD_PATH'}))
+  assert.deepEqual(result.stdout.trim().split('\n').map(line=>JSON.parse(line)),
+    [{id:4,error:'BAD_PATH'},{id:9,results},{id:10,results}])
 })
 test('request failures remain isolated',async()=>{
   assert.equal((await ask(request(5,{file:'absent'}))).error,'ENOENT')
