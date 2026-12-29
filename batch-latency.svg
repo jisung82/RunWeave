@@ -1,93 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 465" width="800" height="465" font-family="Arial, sans-serif" fill="#eaf3ff">
-<title>RunWeave | 16.6× speedup, 94.0% lower median latency with four threads and caching vs serial</title>
-<rect width="800" height="465" rx="18" fill="#101e32"/>
-<text x="32" y="44" font-size="29" fill="#ffffff" font-weight="700">RunWeave   /   Batch search latency</text>
-<text x="32" y="77" font-size="19" fill="#b8c9df" font-weight="400">8 files × 48,000 lines   ·   6 terms   ·   16 warm runs   ·   Lower is better</text>
-<path d="M62 360H552" stroke="#34465e"/>
-<text x="26" y="366" font-size="17" fill="#b8c9df" font-weight="400">0</text>
-<path d="M62 303H552" stroke="#34465e"/>
-<text x="26" y="309" font-size="17" fill="#b8c9df" font-weight="400">20</text>
-<path d="M62 246H552" stroke="#34465e"/>
-<text x="26" y="252" font-size="17" fill="#b8c9df" font-weight="400">40</text>
-<path d="M62 189H552" stroke="#34465e"/>
-<text x="26" y="195" font-size="17" fill="#b8c9df" font-weight="400">60</text>
-<path d="M62 132H552" stroke="#34465e"/>
-<text x="26" y="138" font-size="17" fill="#b8c9df" font-weight="400">80</text>
-<text x="24" y="111" font-size="17" fill="#b8c9df" font-weight="400">ms</text>
-<text x="583" y="111" font-size="15" fill="#b8c9df" font-weight="400">MEDIAN</text>
-<text x="56" y="387" font-size="17" fill="#b8c9df" font-weight="400">1</text>
-<text x="152" y="387" font-size="17" fill="#b8c9df" font-weight="400">4</text>
-<text x="280" y="387" font-size="17" fill="#b8c9df" font-weight="400">8</text>
-<text x="408" y="387" font-size="17" fill="#b8c9df" font-weight="400">12</text>
-<text x="536" y="387" font-size="17" fill="#b8c9df" font-weight="400">16</text>
-<text x="273" y="413" font-size="17" fill="#b8c9df" font-weight="400">Round</text>
-<polyline points="62,138.71 94,133.19 126,167.01 158,151.87 190,129.41 222,146.1 254,150.93 286,150.03 318,149.09 350,154.89 382,157.6 414,137.65 446,148.99 478,151.44 510,149.1 542,158.43" fill="none" stroke="#ffba78" stroke-width="3.5"/>
-<circle cx="62" cy="138.71" r="4" fill="#ffba78"/>
-<circle cx="94" cy="133.19" r="4" fill="#ffba78"/>
-<circle cx="126" cy="167.01" r="4" fill="#ffba78"/>
-<circle cx="158" cy="151.87" r="4" fill="#ffba78"/>
-<circle cx="190" cy="129.41" r="4" fill="#ffba78"/>
-<circle cx="222" cy="146.1" r="4" fill="#ffba78"/>
-<circle cx="254" cy="150.93" r="4" fill="#ffba78"/>
-<circle cx="286" cy="150.03" r="4" fill="#ffba78"/>
-<circle cx="318" cy="149.09" r="4" fill="#ffba78"/>
-<circle cx="350" cy="154.89" r="4" fill="#ffba78"/>
-<circle cx="382" cy="157.6" r="4" fill="#ffba78"/>
-<circle cx="414" cy="137.65" r="4" fill="#ffba78"/>
-<circle cx="446" cy="148.99" r="4" fill="#ffba78"/>
-<circle cx="478" cy="151.44" r="4" fill="#ffba78"/>
-<circle cx="510" cy="149.1" r="4" fill="#ffba78"/>
-<circle cx="542" cy="158.43" r="4" fill="#ffba78"/>
-<text x="583" y="144" font-size="19" fill="#ffba78" font-weight="600">Serial</text>
-<text x="583" y="174" font-size="25" fill="#fff" font-weight="700">73.84 ms</text>
-<polyline points="62,284.44 94,275.35 126,287.84 158,289.84 190,287.9 222,280.1 254,290.02 286,286.9 318,283.87 350,292.77 382,271.85 414,285.82 446,296.31 478,284.96 510,285.51 542,286.79" fill="none" stroke="#80baff" stroke-width="3.5"/>
-<circle cx="62" cy="284.44" r="4" fill="#80baff"/>
-<circle cx="94" cy="275.35" r="4" fill="#80baff"/>
-<circle cx="126" cy="287.84" r="4" fill="#80baff"/>
-<circle cx="158" cy="289.84" r="4" fill="#80baff"/>
-<circle cx="190" cy="287.9" r="4" fill="#80baff"/>
-<circle cx="222" cy="280.1" r="4" fill="#80baff"/>
-<circle cx="254" cy="290.02" r="4" fill="#80baff"/>
-<circle cx="286" cy="286.9" r="4" fill="#80baff"/>
-<circle cx="318" cy="283.87" r="4" fill="#80baff"/>
-<circle cx="350" cy="292.77" r="4" fill="#80baff"/>
-<circle cx="382" cy="271.85" r="4" fill="#80baff"/>
-<circle cx="414" cy="285.82" r="4" fill="#80baff"/>
-<circle cx="446" cy="296.31" r="4" fill="#80baff"/>
-<circle cx="478" cy="284.96" r="4" fill="#80baff"/>
-<circle cx="510" cy="285.51" r="4" fill="#80baff"/>
-<circle cx="542" cy="286.79" r="4" fill="#80baff"/>
-<path d="M110 177V260 M99 249L110 260L121 249" fill="none" stroke="#80baff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="133" y="192" width="176" height="48" rx="10" fill="#19375b"/>
-<text x="221" y="224" text-anchor="middle" font-size="25" font-weight="700" fill="#9acaff">2.86× faster</text>
-<path d="M565 150V347 M553 335L565 347L577 335" fill="none" stroke="#51e1ba" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="326" y="179" width="212" height="82" rx="12" fill="#51e1ba"/>
-<text x="432" y="217" text-anchor="middle" font-size="39" font-weight="800" fill="#082d2b">16.6×</text>
-<text x="432" y="244" text-anchor="middle" font-size="17" font-weight="700" fill="#082d2b">4 THREADS + CACHE</text>
-<text x="583" y="219" font-size="19" fill="#80baff" font-weight="600">4 threads</text>
-<text x="583" y="249" font-size="25" fill="#fff" font-weight="700">25.86 ms</text>
-<path d="M594 261v19m-7-7 7 7 7-7" fill="none" stroke="#80baff" stroke-width="3"/>
-<text x="611" y="280" font-size="22" font-weight="700" fill="#80baff">65.0% vs serial</text>
-<polyline points="62,346.07 94,345.57 126,348.49 158,346.07 190,346.83 222,347.71 254,348.13 286,347.15 318,348.61 350,346.26 382,348 414,347.45 446,348.4 478,346.65 510,346.34 542,348.29" fill="none" stroke="#51e1ba" stroke-width="3.5"/>
-<circle cx="62" cy="346.07" r="4" fill="#51e1ba"/>
-<circle cx="94" cy="345.57" r="4" fill="#51e1ba"/>
-<circle cx="126" cy="348.49" r="4" fill="#51e1ba"/>
-<circle cx="158" cy="346.07" r="4" fill="#51e1ba"/>
-<circle cx="190" cy="346.83" r="4" fill="#51e1ba"/>
-<circle cx="222" cy="347.71" r="4" fill="#51e1ba"/>
-<circle cx="254" cy="348.13" r="4" fill="#51e1ba"/>
-<circle cx="286" cy="347.15" r="4" fill="#51e1ba"/>
-<circle cx="318" cy="348.61" r="4" fill="#51e1ba"/>
-<circle cx="350" cy="346.26" r="4" fill="#51e1ba"/>
-<circle cx="382" cy="348" r="4" fill="#51e1ba"/>
-<circle cx="414" cy="347.45" r="4" fill="#51e1ba"/>
-<circle cx="446" cy="348.4" r="4" fill="#51e1ba"/>
-<circle cx="478" cy="346.65" r="4" fill="#51e1ba"/>
-<circle cx="510" cy="346.34" r="4" fill="#51e1ba"/>
-<circle cx="542" cy="348.29" r="4" fill="#51e1ba"/>
-<text x="583" y="328" font-size="19" fill="#51e1ba" font-weight="600">4 threads + cache</text>
-<text x="583" y="358" font-size="25" fill="#fff" font-weight="700">4.46 ms</text>
-<path d="M594 371v19m-7-7 7 7 7-7" fill="none" stroke="#51e1ba" stroke-width="3"/>
-<text x="611" y="390" font-size="22" font-weight="700" fill="#51e1ba">94.0% vs serial</text>
-<text x="32" y="444" font-size="16" fill="#b8c9df" font-weight="400">Windows  ·  Node.js 24.24.0  ·  Dec 29, 2026  ·  Same files and terms in every round</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="642" viewBox="0 0 720 642" font-family="Arial, sans-serif" fill="#f4f8ff" role="img" aria-labelledby="title desc">
+<title id="title">RunWeave · Batch search latency</title>
+<desc id="desc">With four threads and caching, median latency dropped from 73.84 to 4.46 milliseconds versus serial search over 16 warm runs.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#142534"/><stop offset="1" stop-color="#0b111e"/></linearGradient></defs>
+<rect width="720" height="642" rx="24" fill="url(#bg)"/>
+<path d="M34 41h7l6-13 9 26 7-19 5 6h9" stroke="#58ebc6" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="49" font-size="26" font-weight="700" fill="#fff" text-anchor="start">RunWeave</text>
+<text x="685" y="48" font-size="21" font-weight="500" fill="#afc1d2" text-anchor="end">Batch search  /  16 runs</text>
+<text x="32" y="137" font-size="82" font-weight="700" fill="#58ebc6" text-anchor="start">16.6×</text>
+<text x="36" y="171" font-size="23" font-weight="500" fill="#f4f8ff" text-anchor="start">Speedup vs serial</text>
+<path d="M348 80v96" stroke="#374559"/><path d="M401 86v46m-16-16 16 16 16-16" fill="none" stroke="#58ebc6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="431" y="137" font-size="72" font-weight="700" fill="#58ebc6" text-anchor="start">94.0%</text>
+<text x="382" y="171" font-size="23" font-weight="500" fill="#f4f8ff" text-anchor="start">Lower median latency</text>
+<text x="35" y="215" font-size="22" font-weight="500" fill="#afc1d2" text-anchor="start">4 threads + cache   ·   8 files × 48,000 lines   ·   6 terms</text>
+<path d="M77 420H677" stroke="#354659" stroke-dasharray="4 5"/>
+<text x="59" y="426" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="end">0</text>
+<path d="M77 380H677" stroke="#354659" stroke-dasharray="4 5"/>
+<text x="59" y="386" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="end">20</text>
+<path d="M77 340H677" stroke="#354659" stroke-dasharray="4 5"/>
+<text x="59" y="346" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="end">40</text>
+<path d="M77 300H677" stroke="#354659" stroke-dasharray="4 5"/>
+<text x="59" y="306" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="end">60</text>
+<path d="M77 260H677" stroke="#354659" stroke-dasharray="4 5"/>
+<text x="59" y="266" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="end">80</text>
+<text x="59" y="243" font-size="17" font-weight="500" fill="#afc1d2" text-anchor="end">ms</text>
+<text x="77" y="449" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">1</text>
+<text x="197" y="449" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">4</text>
+<text x="357" y="449" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">8</text>
+<text x="517" y="449" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">12</text>
+<text x="677" y="449" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">16</text>
+<text x="375" y="475" font-size="18" font-weight="500" fill="#afc1d2" text-anchor="middle">Run</text>
+<polyline points="77,264.708 117,260.836 157,284.566 197,273.946 237,258.184 277,269.896 317,273.282 357,272.65 397,271.992 437,276.064 477,277.968 517,263.964 557,271.922 597,273.644 637,271.998 677,278.55" stroke="#ffc28c" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<circle cx="77" cy="264.708" r="4.5" fill="#ffc28c"/>
+<circle cx="117" cy="260.836" r="4.5" fill="#ffc28c"/>
+<circle cx="157" cy="284.566" r="4.5" fill="#ffc28c"/>
+<circle cx="197" cy="273.946" r="4.5" fill="#ffc28c"/>
+<circle cx="237" cy="258.184" r="4.5" fill="#ffc28c"/>
+<circle cx="277" cy="269.896" r="4.5" fill="#ffc28c"/>
+<circle cx="317" cy="273.282" r="4.5" fill="#ffc28c"/>
+<circle cx="357" cy="272.65" r="4.5" fill="#ffc28c"/>
+<circle cx="397" cy="271.992" r="4.5" fill="#ffc28c"/>
+<circle cx="437" cy="276.064" r="4.5" fill="#ffc28c"/>
+<circle cx="477" cy="277.968" r="4.5" fill="#ffc28c"/>
+<circle cx="517" cy="263.964" r="4.5" fill="#ffc28c"/>
+<circle cx="557" cy="271.922" r="4.5" fill="#ffc28c"/>
+<circle cx="597" cy="273.644" r="4.5" fill="#ffc28c"/>
+<circle cx="637" cy="271.998" r="4.5" fill="#ffc28c"/>
+<circle cx="677" cy="278.55" r="4.5" fill="#ffc28c"/>
+<path d="M33 484H687" stroke="#304053"/><circle cx="43" cy="508" r="7" fill="#ffc28c"/>
+<text x="64" y="516" font-size="22" font-weight="600" fill="#ffc28c" text-anchor="start">Serial</text>
+<text x="463" y="516" font-size="23" font-weight="700" fill="#fff" text-anchor="end">73.84 ms</text>
+<text x="684" y="516" font-size="22" font-weight="600" fill="#afc1d2" text-anchor="end">Baseline</text>
+<polyline points="77,366.974 117,360.598 157,369.362 197,370.766 237,369.402 277,363.932 317,370.89 357,368.704 397,366.574 437,372.818 477,358.14 517,367.942 557,375.302 597,367.342 637,367.728 677,368.622" stroke="#8ebdff" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<circle cx="77" cy="366.974" r="4.5" fill="#8ebdff"/>
+<circle cx="117" cy="360.598" r="4.5" fill="#8ebdff"/>
+<circle cx="157" cy="369.362" r="4.5" fill="#8ebdff"/>
+<circle cx="197" cy="370.766" r="4.5" fill="#8ebdff"/>
+<circle cx="237" cy="369.402" r="4.5" fill="#8ebdff"/>
+<circle cx="277" cy="363.932" r="4.5" fill="#8ebdff"/>
+<circle cx="317" cy="370.89" r="4.5" fill="#8ebdff"/>
+<circle cx="357" cy="368.704" r="4.5" fill="#8ebdff"/>
+<circle cx="397" cy="366.574" r="4.5" fill="#8ebdff"/>
+<circle cx="437" cy="372.818" r="4.5" fill="#8ebdff"/>
+<circle cx="477" cy="358.14" r="4.5" fill="#8ebdff"/>
+<circle cx="517" cy="367.942" r="4.5" fill="#8ebdff"/>
+<circle cx="557" cy="375.302" r="4.5" fill="#8ebdff"/>
+<circle cx="597" cy="367.342" r="4.5" fill="#8ebdff"/>
+<circle cx="637" cy="367.728" r="4.5" fill="#8ebdff"/>
+<circle cx="677" cy="368.622" r="4.5" fill="#8ebdff"/>
+<path d="M33 533H687" stroke="#304053"/><circle cx="43" cy="557" r="7" fill="#8ebdff"/>
+<text x="64" y="565" font-size="22" font-weight="600" fill="#8ebdff" text-anchor="start">4 threads</text>
+<text x="463" y="565" font-size="23" font-weight="700" fill="#fff" text-anchor="end">25.86 ms</text>
+<text x="684" y="565" font-size="22" font-weight="600" fill="#8ebdff" text-anchor="end">2.86×   ↓ 65.0%</text>
+<polyline points="77,410.226 117,409.872 157,411.922 197,410.224 237,410.758 277,411.374 317,411.67 357,410.982 397,412.006 437,410.36 477,411.578 517,411.192 557,411.862 597,410.63 637,410.416 677,411.784" stroke="#58ebc6" stroke-linejoin="round" stroke-width="3.5" fill="none"/>
+<circle cx="77" cy="410.226" r="4.5" fill="#58ebc6"/>
+<circle cx="117" cy="409.872" r="4.5" fill="#58ebc6"/>
+<circle cx="157" cy="411.922" r="4.5" fill="#58ebc6"/>
+<circle cx="197" cy="410.224" r="4.5" fill="#58ebc6"/>
+<circle cx="237" cy="410.758" r="4.5" fill="#58ebc6"/>
+<circle cx="277" cy="411.374" r="4.5" fill="#58ebc6"/>
+<circle cx="317" cy="411.67" r="4.5" fill="#58ebc6"/>
+<circle cx="357" cy="410.982" r="4.5" fill="#58ebc6"/>
+<circle cx="397" cy="412.006" r="4.5" fill="#58ebc6"/>
+<circle cx="437" cy="410.36" r="4.5" fill="#58ebc6"/>
+<circle cx="477" cy="411.578" r="4.5" fill="#58ebc6"/>
+<circle cx="517" cy="411.192" r="4.5" fill="#58ebc6"/>
+<circle cx="557" cy="411.862" r="4.5" fill="#58ebc6"/>
+<circle cx="597" cy="410.63" r="4.5" fill="#58ebc6"/>
+<circle cx="637" cy="410.416" r="4.5" fill="#58ebc6"/>
+<circle cx="677" cy="411.784" r="4.5" fill="#58ebc6"/>
+<path d="M33 582H687" stroke="#304053"/><circle cx="43" cy="606" r="7" fill="#58ebc6"/>
+<text x="64" y="614" font-size="22" font-weight="600" fill="#58ebc6" text-anchor="start">4 threads + cache</text>
+<text x="463" y="614" font-size="23" font-weight="700" fill="#fff" text-anchor="end">4.46 ms</text>
+<text x="684" y="614" font-size="22" font-weight="600" fill="#58ebc6" text-anchor="end">16.6×   ↓ 94.0%</text>
 </svg>

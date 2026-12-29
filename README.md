@@ -1,22 +1,18 @@
-# RunWeave — Local file search MCP server for Claude Code and Codex
+# RunWeave
 
-RunWeave is a Node.js [Model Context Protocol (MCP)](G5.md) server and CLI for counting matching lines in local UTF-8 files. Its `count_lines` tool checks up to 32 literal strings across 128 files per request and returns counts per file and term without sending file contents to the agent.
+**Local file search for Claude Code and Codex** · Node.js MCP server & CLI
 
-[English quick start](#english-quick-start) · [한국어 빠른 시작](#빠른-시작) · [Benchmarks](benchmark-20261229.svg)
+런위브는 로컬 UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 최대 128개 파일과 32개 검색어를 한 번에 처리하고, 에이전트에는 파일 내용 대신 집계 결과를 전달합니다.
 
-**런위브**는 Claude Code와 Codex에서 사용할 수 있는 로컬 파일 검색용 MCP 서버이자 명령줄 도구입니다. UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 같은 줄에 같은 검색어가 여러 번 나와도 한 번만 셉니다. 대소문자를 구분하며 정규식과 폴더 탐색은 지원하지 않습니다.
+[빠른 시작](#빠른-시작) · [English quick start](#english-quick-start) · [MCP setup](G5.md) · [Benchmarks](#검색-성능-측정-2026-12-29)
 
-![RunWeave batch search over 16 rounds. Median latency was 73.84 ms in serial, 25.86 ms with four threads and 4.46 ms with four threads and caching.](batch-latency.svg)
+![RunWeave batch search over 16 warm runs. Four threads with caching reduced median latency by 94.0% versus serial search.](batch-latency.svg)
 
-**16.6× faster than serial search** with four threads and caching on repeated, identical queries. [Raw timings](batch-20261229.json) · [Benchmark details](#검색-성능-측정-2026-12-29)
-
-**73.84 ms → 4.46 ms　｜　검색 시간 94.0% 감소 ↓　｜　16.6배 빠름**
-
-같은 파일 8개와 검색어 6개로 16회 반복 측정한 중앙값입니다. 직렬 검색과 비교해 4스레드만 사용하면 **65.0% 감소(2.86배)**, 캐시까지 사용하면 **94.0% 감소(16.6배)**했습니다.
+**73.84 ms → 4.46 ms** · 같은 파일과 검색어로 16회 반복했을 때, 4스레드와 캐시를 함께 사용하면 직렬 검색 대비 중앙값 기준 **16.6배 빨랐습니다.** [측정 원본](batch-20261229.json)
 
 ## 빠른 시작
 
-저장소 루트에서 실행하세요. CLI와 상주 워커는 Node.js만 있으면 됩니다. 기존 프로젝트 검증 환경은 Windows와 Node.js 26.13.0입니다.
+검색은 대소문자를 구분하며 정규식과 폴더 탐색은 지원하지 않습니다. 저장소 루트에서 실행하세요. CLI와 상주 워커는 Node.js만 있으면 됩니다. 기존 프로젝트 검증 환경은 Windows와 Node.js 26.13.0입니다.
 
 ```powershell
 node scan.mjs scan.mjs import export
@@ -80,6 +76,8 @@ Claude Code에서 서버를 승인하거나 Codex에서 프로젝트를 다시 �
 [단일 파일 원본](single-20261229.json) · [배치 원본](batch-20261229.json) · `worker-bench.mjs`와 `g4-bench.mjs`의 시간 측정 구간을 사용했습니다. MCP 통신과 토큰 압축은 이번 측정에서 제외했습니다.
 
 ## English quick start
+
+RunWeave is a Node.js Model Context Protocol (MCP) server and CLI. Its `count_lines` tool checks up to 32 literal strings across 128 local UTF-8 files per request and returns counts per file and term.
 
 With Node.js installed, try a case-sensitive search from the repository root. Each number counts lines containing the corresponding term, even if that term occurs several times on a line.
 
