@@ -1,0 +1,22 @@
+name: RunWeave Windows verification
+on:
+  push:
+    branches: [check-g6-paths-957cb4b]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 957cb4bb42380d617cbcf6ccea0ff49abad21349
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --version
+      - run: npm test
+      - run: npm run stress
