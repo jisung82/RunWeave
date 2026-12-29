@@ -43,7 +43,11 @@ export class Pool {
     }
   }
   start(i){
-    const worker=new Worker(new URL('./lane.mjs',import.meta.url),{workerData:this.root})
+    const worker=new Worker(new URL('./lane.mjs',import.meta.url),{
+      workerData:this.root,
+      // Limit short-lived allocations per lane without changing the host's V8 flags.
+      resourceLimits:{maxYoungGenerationSizeMb:12}
+    })
     const lane={worker}
     const settle=value=>{lane.pending?.(value);lane.pending=null}
     worker.on('message',settle)

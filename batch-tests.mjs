@@ -29,3 +29,14 @@ test('lost lane is replaced on the next request',async()=>{
     assert.deepEqual(await p.run(['scan.mjs'],['export']),first)
   }finally{await p.close()}
 })
+test('initial and replacement workers use the young generation budget',async()=>{
+  const p=new Pool(root,1)
+  try{
+    for(let i=0;i<2;i++){
+      assert.deepEqual(await p.run(['scan.mjs'],['export']),[{counts:[2]}])
+      const {worker}=p.lanes[0]
+      assert.equal(worker.resourceLimits.maxYoungGenerationSizeMb,12)
+      if(i===0)await worker.terminate()
+    }
+  }finally{await p.close()}
+})
