@@ -6,6 +6,12 @@ RunWeave is a Node.js [Model Context Protocol (MCP)](G5.md) server and CLI for c
 
 **런위브**는 Claude Code와 Codex에서 사용할 수 있는 로컬 파일 검색용 MCP 서버이자 명령줄 도구입니다. UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 같은 줄에 같은 검색어가 여러 번 나와도 한 번만 셉니다. 대소문자를 구분하며 정규식과 폴더 탐색은 지원하지 않습니다.
 
+![RunWeave batch search over 16 rounds. Median latency was 73.84 ms in serial, 25.86 ms with four threads and 4.46 ms with four threads and caching.](batch-latency.svg)
+
+**16.6× faster than serial search** with four threads and caching on repeated, identical queries. [Raw timings](batch-20261229.json) · [Benchmark details](#검색-성능-측정-2026-12-29)
+
+같은 파일 8개와 검색어 6개로 16회 반복 측정했습니다. 4스레드와 캐시를 함께 사용하면 검색 시간 중앙값이 73.84ms에서 4.46ms로 줄었습니다.
+
 ## 빠른 시작
 
 저장소 루트에서 실행하세요. CLI와 상주 워커는 Node.js만 있으면 됩니다. 기존 프로젝트 검증 환경은 Windows와 Node.js 26.13.0입니다.
