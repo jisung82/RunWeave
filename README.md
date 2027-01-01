@@ -1,5 +1,7 @@
 # RunWeave
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/jisung82-runweave-d44q87?v=c60ffd575b4aca171d21e77ff9ae8e11)](https://m8ven.ai/mcp/jisung82-runweave-d44q87?s=readme)
+
 **Local file search for Claude Code and Codex** · Node.js MCP server & CLI
 
 런위브는 로컬 UTF-8 파일에서 검색어별로 일치하는 줄 수를 셉니다. 최대 128개 파일과 32개 검색어를 한 번에 처리하고, 에이전트에는 파일 내용 대신 집계 결과를 전달합니다.
